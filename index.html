@@ -4,192 +4,733 @@
   <meta charset="UTF-8">
   <title>2027 정보시스템감리사 합격 마스터</title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-  <meta name="description" content="2027년 정보시스템감리사 자격 취득을 위한 모바일/태블릿 맞춤형 종합 수험 지식베이스">
+  <meta name="description" content="2027년 제28회 정보시스템감리사(120문항/120분) 자격 취득을 위한 모바일·아이패드 맞춤형 종합 수험 포털">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  
+
   <!-- 모바일 PWA 및 웹앱 최적화 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="감리사마스터">
-  <meta name="theme-color" content="#1e293b">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="2027 감리사">
+  <meta name="theme-color" content="#1e3a8a">
 
-  <!-- Pretendard 폰트 (모바일 최적화 고가독성 한글 폰트) -->
+  <!-- 초기 다크모드 깜빡임(FOUC) 방지 스크립트 -->
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('isa_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = savedTheme || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var savedFont = localStorage.getItem('isa_font_size');
+        if (savedFont) {
+          document.documentElement.style.setProperty('--study-font-size', savedFont + 'px');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Pretendard 폰트 (모바일 고가독성 한글 폰트) -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 
-  <!-- Docsify 테마 -->
+  <!-- Docsify 기본 테마 -->
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
-  
+
   <!-- KaTeX 수식 렌더링 스타일 -->
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css"/>
 
   <style>
     :root {
+      color-scheme: light dark;
       --theme-color: #2563eb;
-      --text-color: #1e293b;
+      --theme-color-hover: #1d4ed8;
+      --study-font-size: 16px;
+      --bg-body: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-code: #f1f5f9;
+      --bg-table-head: #f1f5f9;
+      --bg-table-stripe: #f8fafc;
+      --text-primary: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
       --sidebar-width: 300px;
-    }
-    
-    body {
-      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-      font-size: 16px;
-      line-height: 1.75;
-      color: var(--text-color);
-      -webkit-font-smoothing: antialiased;
-      word-break: keep-all;
+      --toolbar-bg: rgba(255, 255, 255, 0.92);
     }
 
-    /* 사이드바 스타일링 */
+    html[data-theme="dark"] {
+      --theme-color: #60a5fa;
+      --theme-color-hover: #93c5fd;
+      --bg-body: #0b1120;
+      --bg-surface: #111827;
+      --bg-elevated: #1e293b;
+      --bg-code: #1e293b;
+      --bg-table-head: #1e293b;
+      --bg-table-stripe: #111827;
+      --text-primary: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --border-strong: #334155;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --toolbar-bg: rgba(15, 23, 42, 0.92);
+    }
+
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: var(--study-font-size);
+      line-height: 1.78;
+      color: var(--text-body);
+      background-color: var(--bg-body);
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* 상단 실시간 읽기 진행률 바 */
+    #reading-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 3.5px;
+      background: linear-gradient(90deg, #2563eb 0%, #06b6d4 100%);
+      z-index: 10000;
+      transition: width 0.08s linear;
+      pointer-events: none;
+    }
+
+    /* 우측 상단 플로팅 학습 툴바 */
+    #study-toolbar {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--toolbar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+    }
+
+    .toolbar-btn, .toolbar-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none !important;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .toolbar-btn:hover {
+      background: var(--bg-code);
+      border-color: var(--border-strong);
+    }
+
+    .toolbar-btn:active {
+      transform: scale(0.96);
+    }
+
+    .toolbar-badge.dday {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff !important;
+      padding: 0 11px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar-btn.done-active {
+      background: #16a34a;
+      color: #ffffff !important;
+      border-color: #15803d;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 2px;
+    }
+
+    /* 커버페이지 리디자인 (2027 모던 히어로) */
+    section.cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0f766e 100%) !important;
+      color: #ffffff !important;
+    }
+    section.cover .cover-main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    section.cover h1 {
+      color: #ffffff !important;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    section.cover h1 small {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 3px 12px;
+      font-size: 0.42em;
+      vertical-align: middle;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      color: #e0f2fe !important;
+    }
+    section.cover blockquote {
+      color: #e2e8f0 !important;
+      border-left: none !important;
+      background: transparent !important;
+      font-size: 1.15rem;
+    }
+    section.cover ul {
+      text-align: left;
+      max-width: 600px;
+      margin: 1.2rem auto 2rem auto !important;
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 18px 24px !important;
+      list-style: none;
+    }
+    section.cover ul li {
+      color: #f1f5f9 !important;
+      margin: 8px 0;
+      font-size: 0.96rem;
+    }
+    section.cover .cover-main > p:last-child {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    section.cover .cover-main > p:last-child a {
+      margin: 0 !important;
+      padding: 0.72em 1.5em !important;
+      border-radius: 999px !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.1) !important;
+      font-weight: 700 !important;
+      font-size: 0.95rem !important;
+      transition: all 0.2s ease !important;
+    }
+    section.cover .cover-main > p:last-child a:first-child {
+      background: #ffffff !important;
+      color: #1e3a8a !important;
+      border-color: #ffffff !important;
+    }
+    section.cover .cover-main > p:last-child a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .cover-dday-pill {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    /* 사이드바 스타일링 (라이트 & 다크) */
     .sidebar {
-      background-color: #f8fafc;
-      border-right: 1px solid #e2e8f0;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      color: var(--text-body);
+    }
+    .sidebar .app-name-link {
+      color: var(--text-primary) !important;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .sidebar .search {
+      border-bottom: 1px solid var(--border-color) !important;
+      background: var(--bg-surface);
+    }
+    .sidebar .search input {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
     }
     .sidebar-nav strong {
-      color: #0f172a;
-      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-size: 0.92rem;
       font-weight: 700;
     }
     .sidebar-nav ul li a {
-      font-size: 0.9rem;
-      color: #475569;
-      padding: 6px 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
     .sidebar-nav ul li.active > a {
       color: var(--theme-color) !important;
       font-weight: 700;
     }
+    .sidebar-done-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .sidebar-toggle {
+      background-color: var(--toolbar-bg) !important;
+      border-radius: 0 8px 8px 0;
+      padding: 10px 12px !important;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-toggle span {
+      background-color: var(--theme-color) !important;
+    }
 
     /* 본문 콘텐츠 스타일링 */
+    .content {
+      padding-top: 56px;
+      background-color: var(--bg-body);
+    }
     .markdown-section {
-      max-width: 900px;
-      padding: 30px 25px 60px 25px;
+      max-width: 920px;
+      padding: 20px 28px 80px 28px;
+      color: var(--text-body);
+    }
+    .markdown-section h1, .markdown-section h2, .markdown-section h3, .markdown-section h4, .markdown-section strong {
+      color: var(--text-primary);
     }
     .markdown-section h1 {
-      font-size: 1.85rem;
+      font-size: 1.85em;
       font-weight: 800;
-      color: #0f172a;
-      border-bottom: 2px solid #e2e8f0;
+      border-bottom: 2px solid var(--border-color);
       padding-bottom: 0.5rem;
-      margin-top: 1.5rem;
+      margin-top: 1.2rem;
     }
     .markdown-section h2 {
-      font-size: 1.45rem;
+      font-size: 1.42em;
       font-weight: 700;
-      color: #1e293b;
-      border-bottom: 1px solid #f1f5f9;
-      padding-bottom: 0.3rem;
-      margin-top: 2rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.35rem;
+      margin-top: 2.2rem;
     }
     .markdown-section h3 {
-      font-size: 1.2rem;
+      font-size: 1.18em;
       font-weight: 700;
-      color: #334155;
-      margin-top: 1.5rem;
+      margin-top: 1.6rem;
+    }
+    .markdown-section a {
+      color: var(--theme-color);
+      font-weight: 600;
+    }
+    .markdown-section hr {
+      border-bottom: 1px solid var(--border-color);
     }
 
-    /* 모바일 테이블 스크롤 최적화 */
+    /* 코드 블록 & 인라인 코드 */
+    .markdown-section code {
+      background-color: var(--bg-code) !important;
+      color: var(--theme-color) !important;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+    .markdown-section pre, .markdown-section pre > code {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-body) !important;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+    .markdown-section pre > code {
+      border: none;
+    }
+
+    /* 테이블 모바일 스크롤 최적화 */
     .markdown-section table {
       display: block;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border-collapse: collapse;
-      margin: 1.2rem 0;
+      margin: 1.3rem 0;
       width: 100%;
-      border-radius: 8px;
+    }
+    .markdown-section table tr {
+      background-color: var(--bg-body) !important;
+      border-top: 1px solid var(--border-color);
+    }
+    .markdown-section table tr:nth-child(2n) {
+      background-color: var(--bg-table-stripe) !important;
     }
     .markdown-section table th {
-      background-color: #f1f5f9;
-      color: #0f172a;
+      background-color: var(--bg-table-head) !important;
+      color: var(--text-primary) !important;
       font-weight: 700;
       padding: 10px 14px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border-strong);
       white-space: nowrap;
     }
     .markdown-section table td {
       padding: 10px 14px;
-      border: 1px solid #e2e8f0;
-      font-size: 0.93rem;
+      border: 1px solid var(--border-color);
+      font-size: 0.94em;
+      color: var(--text-body);
     }
 
-    /* 알림 블록(Callout / Blockquote) 스타일링 */
+    /* 기본 인용구 & GitHub Alert Callout 카드 */
     .markdown-section blockquote {
       border-left: 4px solid var(--theme-color);
-      background-color: #f0fdf4;
-      color: #166534;
+      background-color: var(--bg-surface);
+      color: var(--text-body);
       padding: 14px 18px;
-      border-radius: 0 8px 8px 0;
+      border-radius: 0 10px 10px 0;
       margin: 1.2rem 0;
     }
+    .markdown-section blockquote.alert-callout {
+      border-left-width: 5px;
+      padding: 14px 18px;
+      border-radius: 0 12px 12px 0;
+    }
+    .alert-callout-title {
+      font-weight: 800;
+      font-size: 0.92em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .markdown-section blockquote.alert-tip { border-left-color: #16a34a; background: rgba(22, 163, 74, 0.08); }
+    .markdown-section blockquote.alert-tip .alert-callout-title { color: #16a34a; }
+    .markdown-section blockquote.alert-important { border-left-color: #7c3aed; background: rgba(124, 58, 237, 0.08); }
+    .markdown-section blockquote.alert-important .alert-callout-title { color: #8b5cf6; }
+    .markdown-section blockquote.alert-warning { border-left-color: #d97706; background: rgba(217, 119, 6, 0.10); }
+    .markdown-section blockquote.alert-warning .alert-callout-title { color: #f59e0b; }
+    .markdown-section blockquote.alert-caution { border-left-color: #dc2626; background: rgba(220, 38, 38, 0.09); }
+    .markdown-section blockquote.alert-caution .alert-callout-title { color: #ef4444; }
+    .markdown-section blockquote.alert-note { border-left-color: #2563eb; background: rgba(37, 99, 235, 0.08); }
+    .markdown-section blockquote.alert-note .alert-callout-title { color: #3b82f6; }
 
-    /* 모바일 환경 최적화 */
-    @media screen and (max-width: 768px) {
-      body {
-        font-size: 15.5px;
-        line-height: 1.68;
-      }
-      .markdown-section {
-        padding: 20px 16px 50px 16px;
-      }
-      .markdown-section h1 {
-        font-size: 1.55rem;
-      }
-      .markdown-section h2 {
-        font-size: 1.3rem;
-      }
-      .markdown-section h3 {
-        font-size: 1.1rem;
-      }
+    /* 인터랙티브 셀프 퀴즈 (<details>/<summary>) 카드 */
+    .markdown-section details {
+      margin: 1rem 0 1.6rem 0;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-surface);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .markdown-section details[open] {
+      border-color: var(--theme-color);
+      box-shadow: var(--shadow-sm);
+    }
+    .markdown-section details summary {
+      padding: 13px 18px;
+      min-height: 44px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--theme-color);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      background: var(--bg-elevated);
+    }
+    .markdown-section details summary::-webkit-details-marker { display: none; }
+    .markdown-section details summary::after {
+      content: "펼치기 ▾";
+      font-size: 0.82em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--theme-color);
+    }
+    .markdown-section details[open] summary::after {
+      content: "접기 ▴";
+    }
+    .markdown-section details[open] summary {
+      border-bottom: 1px solid var(--border-color);
+    }
+    .markdown-section details > :not(summary) {
+      margin-left: 18px;
+      margin-right: 18px;
+    }
+    .markdown-section details > *:last-child {
+      margin-bottom: 16px;
     }
 
-    /* 수식 블록 가운데 정렬 */
+    /* Mermaid 다이어그램: 다크모드에서도 파스텔 노드 가독성 100% 유지 */
+    .mermaid {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 1.2rem 0;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    /* 수식 블록 스크롤 */
     .katex-display {
       overflow-x: auto;
       overflow-y: hidden;
       padding: 8px 0;
     }
 
-    /* 상단 진행률 바 */
-    .progress {
-      background-color: var(--theme-color) !important;
-      height: 3px !important;
+    /* 맨 위로 플로팅 버튼 */
+    #back-to-top {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--toolbar-bg);
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 998;
+    }
+    #back-to-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* 모바일 반응형 최적화 */
+    @media screen and (max-width: 768px) {
+      #study-toolbar {
+        top: 8px;
+        right: 8px;
+        padding: 4px 7px;
+        gap: 3px;
+      }
+      .toolbar-btn, .toolbar-badge {
+        height: 30px;
+        padding: 0 7px;
+        font-size: 11.5px;
+      }
+      .toolbar-label-desktop {
+        display: none;
+      }
+      .content {
+        padding-top: 52px;
+      }
+      .markdown-section {
+        padding: 16px 15px 70px 15px;
+      }
+      .markdown-section h1 { font-size: 1.5em; }
+      .markdown-section h2 { font-size: 1.26em; }
+      .markdown-section h3 { font-size: 1.1em; }
     }
   </style>
 </head>
 <body>
-  <div id="app">페이지를 불러오는 중입니다...</div>
-  
+  <!-- 실시간 스크롤 읽기 진행률 바 -->
+  <div id="reading-progress-bar" aria-hidden="true"></div>
+
+  <!-- 우측 상단 플로팅 학습 툴바 -->
+  <div id="study-toolbar" role="toolbar" aria-label="학습 도구 모음">
+    <a id="dday-badge" class="toolbar-badge dday" href="#/00_수험전략_및_자격/02_7개월_월별_주차별_학습플랜" title="2027년 제28회 예상 필기시험일(2027.04.24) 기준 카운트다운">D-Day</a>
+    <span class="toolbar-divider"></span>
+    <button id="btn-complete" class="toolbar-btn" type="button" title="현재 문서 학습 완료 체크">
+      <span id="complete-icon">☐</span> <span id="progress-counter">0/20</span>
+    </button>
+    <span class="toolbar-divider"></span>
+    <button id="btn-font-dec" class="toolbar-btn" type="button" aria-label="글자 작게" title="글자 작게">A-</button>
+    <button id="btn-font-inc" class="toolbar-btn" type="button" aria-label="글자 크게" title="글자 크게">A+</button>
+    <button id="btn-theme" class="toolbar-btn" type="button" aria-label="다크모드 전환" title="다크/라이트 모드 전환">🌙</button>
+    <a class="toolbar-btn toolbar-label-desktop" href="https://github.com/keimania/isa-study" target="_blank" rel="noopener noreferrer" title="GitHub 저장소 열기" aria-label="GitHub 저장소">GH</a>
+  </div>
+
+  <!-- 맨 위로 버튼 -->
+  <button id="back-to-top" type="button" aria-label="맨 위로 이동" title="맨 위로 이동">↑</button>
+
+  <div id="app">2027 정보시스템감리사 학습 포털을 불러오는 중입니다...</div>
+
   <script>
+    // 2027 제28회 필기시험 예상일 (2027년 4월 24일 토요일)
+    var EXAM_DATE_STR = '2027-04-24';
+    var TOTAL_DOCS = 20;
+
+    function getDDayText() {
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var exam = new Date(2027, 3, 24); // 2027-04-24
+      var diff = Math.ceil((exam - today) / (1000 * 60 * 60 * 24));
+      if (diff > 0) return '2027 필기 D-' + diff;
+      if (diff === 0) return '2027 필기 D-DAY!';
+      return 'D+' + Math.abs(diff);
+    }
+
+    function getCompletedMap() {
+      try {
+        return JSON.parse(localStorage.getItem('isa_completed_docs') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCompletedMap(map) {
+      try {
+        localStorage.setItem('isa_completed_docs', JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getCurrentDocKey() {
+      var hash = window.location.hash || '#/';
+      var cleaned = decodeURI(hash.split('?')[0]).replace(/^#\/?/, '').replace(/\.md$/, '');
+      return cleaned || 'README';
+    }
+
+    function updateProgressUI() {
+      var map = getCompletedMap();
+      var key = getCurrentDocKey();
+      var count = Object.keys(map).filter(function(k) { return map[k]; }).length;
+      var btn = document.getElementById('btn-complete');
+      var icon = document.getElementById('complete-icon');
+      var counter = document.getElementById('progress-counter');
+      if (counter) counter.textContent = count + '/' + TOTAL_DOCS;
+      if (btn && icon) {
+        if (map[key]) {
+          btn.classList.add('done-active');
+          icon.textContent = '✓';
+        } else {
+          btn.classList.remove('done-active');
+          icon.textContent = '☐';
+        }
+      }
+      // 사이드바 각 항목에 완료 체크마크 동기화
+      var links = document.querySelectorAll('.sidebar-nav a');
+      links.forEach(function(a) {
+        var href = a.getAttribute('href') || '';
+        var linkKey = decodeURI(href.split('?')[0]).replace(/^#\/?/, '').replace(/\.md$/, '') || 'README';
+        var existing = a.querySelector('.sidebar-done-mark');
+        if (map[linkKey]) {
+          if (!existing) {
+            var span = document.createElement('span');
+            span.className = 'sidebar-done-mark';
+            span.textContent = '✓';
+            span.setAttribute('aria-label', '학습 완료');
+            a.appendChild(span);
+          }
+        } else if (existing) {
+          existing.remove();
+        }
+      });
+    }
+
+    function upgradeAlertBlockquotes() {
+      var alertConfig = {
+        TIP: { cls: 'alert-tip', label: '💡 TIP' },
+        IMPORTANT: { cls: 'alert-important', label: '📌 IMPORTANT' },
+        WARNING: { cls: 'alert-warning', label: '⚠️ WARNING' },
+        CAUTION: { cls: 'alert-caution', label: '🚨 CAUTION' },
+        NOTE: { cls: 'alert-note', label: 'ℹ️ NOTE' }
+      };
+      var quotes = document.querySelectorAll('.markdown-section blockquote');
+      quotes.forEach(function(bq) {
+        if (bq.classList.contains('alert-callout')) return;
+        var firstP = bq.querySelector('p');
+        if (!firstP) return;
+        var html = firstP.innerHTML.trim();
+        var match = html.match(/^\[!(TIP|IMPORTANT|WARNING|CAUTION|NOTE)\]\s*(?:<br\s*\/?>)?\s*/i);
+        if (!match) return;
+        var type = match[1].toUpperCase();
+        var cfg = alertConfig[type];
+        if (!cfg) return;
+        bq.classList.add('alert-callout', cfg.cls);
+        firstP.innerHTML = html.replace(match[0], '');
+        if (!firstP.innerHTML.trim()) {
+          firstP.remove();
+        }
+        var titleEl = document.createElement('div');
+        titleEl.className = 'alert-callout-title';
+        titleEl.textContent = cfg.label;
+        bq.insertBefore(titleEl, bq.firstChild);
+      });
+    }
+
+    function injectCoverDDay() {
+      var coverMain = document.querySelector('section.cover .cover-main');
+      if (!coverMain || coverMain.querySelector('.cover-dday-pill')) return;
+      var pill = document.createElement('div');
+      pill.className = 'cover-dday-pill';
+      pill.textContent = '📅 2027 제28회 필기 예상일(2027.04.24) 기준 ' + getDDayText();
+      coverMain.insertBefore(pill, coverMain.firstChild);
+    }
+
     window.$docsify = {
-      name: '감리사 합격 마스터',
-      repo: 'https://github.com/keimania/isa-study',
+      name: '2027 감리사 마스터',
+      repo: '',
       loadSidebar: true,
       subMaxLevel: 3,
       auto2top: true,
       coverpage: true,
       onlyCover: false,
       themeColor: '#2563eb',
-      
-      // 검색 플러그인 설정 (한국어 지원)
+
       search: {
         maxAge: 86400000,
         paths: 'auto',
-        placeholder: '검색어를 입력하세요 (예: EVM, 정규화)',
+        placeholder: '키워드 검색 (예: N2SF, AI 기본법, 605784, ARIES)',
         noData: '검색 결과가 없습니다.',
         depth: 4
       },
 
-      // 복사 버튼
       copyCode: {
         buttonText: '복사',
         errorText: '실패',
         successText: '복사됨'
       },
 
-      // 수식 자동 렌더링 플러그인 (인라인 $수식$ 및 블록 $$수식$$ 보장)
       plugins: [
         function(hook, vm) {
           hook.doneEach(function() {
+            // 1. KaTeX 수식 렌더링 (접혀 있는 <details> 내부 포함)
             if (typeof renderMathInElement === 'function') {
-              renderMathInElement(document.body, {
+              renderMathInElement(document.querySelector('.markdown-section') || document.body, {
                 delimiters: [
                   { left: '$$', right: '$$', display: true },
                   { left: '$', right: '$', display: false }
@@ -198,93 +739,169 @@
                 throwOnError: false
               });
             }
+            // 2. GitHub Alert Callout 변환
+            upgradeAlertBlockquotes();
+            // 3. 커버 D-Day 및 완료 진도 UI 업데이트
+            injectCoverDDay();
+            updateProgressUI();
           });
         }
       ]
     };
   </script>
 
-  <!-- Docsify 핵심 라이브러리 -->
+  <!-- Docsify 핵심 & 플러그인 -->
   <script src="//cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
-
-  <!-- 검색 플러그인 -->
   <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/search.min.js"></script>
-
-  <!-- 코드 복사 플러그인 -->
   <script src="//cdn.jsdelivr.net/npm/docsify-copy-code/dist/docsify-copy-code.min.js"></script>
-
-  <!-- 이미지 확대 플러그인 -->
   <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/zoom-image.min.js"></script>
 
-  <!-- KaTeX 핵심 라이브러리 및 확장 플러그인 (필수 선행 로드) -->
+  <!-- KaTeX 수식 라이브러리 -->
   <script src="//cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
   <script src="//cdn.jsdelivr.net/npm/katex@latest/dist/contrib/auto-render.min.js"></script>
   <script src="//cdn.jsdelivr.net/npm/docsify-katex@latest/dist/docsify-katex.js"></script>
 
-  <!-- Mermaid 다이어그램 지원 플러그인 -->
+  <!-- Mermaid 다이어그램 -->
   <script src="//cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
   <script src="//unpkg.com/docsify-mermaid@latest/dist/docsify-mermaid.js"></script>
   <script>
     mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
   </script>
 
-  <!-- 커버페이지 버튼 클릭 및 라우팅 보장 스크립트 -->
+  <!-- 학습 툴바, 스크롤 진행률, 다크모드, 폰트 조절 및 커버 라우팅 컨트롤러 -->
   <script>
-    document.addEventListener('click', function(e) {
-      var link = e.target.closest('section.cover a');
-      if (!link) return;
-
-      var href = link.getAttribute('href') || '';
-
-      // 1. 외부 링크 (GitHub 등)는 기본 동작 유지
-      if (href.indexOf('http://') === 0 || href.indexOf('https://') === 0) {
-        return;
+    (function() {
+      // 1. D-Day 배지 초기화 및 커버 숨김 처리
+      var ddayEl = document.getElementById('dday-badge');
+      if (ddayEl) {
+        ddayEl.textContent = getDDayText();
+        ddayEl.addEventListener('click', function() {
+          var cover = document.querySelector('section.cover');
+          if (cover) cover.classList.remove('show');
+          window.scrollTo(0, 0);
+        });
       }
 
-      // 2. '시작하기' (#start) 클릭 시: 본문 상단으로 부드럽게 스크롤
-      if (href === '#start' || href.indexOf('start') > -1 || href === '#소개') {
-        e.preventDefault();
-        var cover = document.querySelector('section.cover');
-        if (cover) {
-          var targetTop = cover.offsetHeight;
-          window.scrollTo({
-            top: targetTop,
-            behavior: 'smooth'
-          });
-          try {
-            history.pushState(null, null, '#/README?id=start');
-          } catch (err) {}
-        }
-        return;
+      // 2. 다크/라이트 테마 토글
+      var themeBtn = document.getElementById('btn-theme');
+      function syncThemeIcon() {
+        var current = document.documentElement.getAttribute('data-theme') || 'light';
+        if (themeBtn) themeBtn.textContent = current === 'dark' ? '☀️' : '🌙';
+      }
+      syncThemeIcon();
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function() {
+          var current = document.documentElement.getAttribute('data-theme') || 'light';
+          var next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('isa_theme', next); } catch (e) {}
+          syncThemeIcon();
+        });
       }
 
-      // 3. 서브페이지 링크 (과목별 핵심 요약, 빈출 계산공식집 등)
-      // Docsify 해시 라우팅 규격으로 정규화하여 안정적인 이동 보장
-      var targetRoute = href;
-      // 시작 부분의 '#' 또는 '#/' 또는 '/' 정리
-      targetRoute = targetRoute.replace(/^#\/?/, '').replace(/^\//, '');
-      // 끝의 '.md' 정리
-      targetRoute = targetRoute.replace(/\.md$/, '');
-
-      if (targetRoute) {
-        e.preventDefault();
-        var cover = document.querySelector('section.cover');
-        if (cover) {
-          cover.classList.remove('show');
-        }
-        var newHash = '#/' + decodeURI(targetRoute);
-        if (window.location.hash !== newHash) {
-          window.location.hash = newHash;
-        } else {
-          try {
-            window.dispatchEvent(new HashChangeEvent('hashchange'));
-          } catch (err) {
-            window.location.reload();
+      // 3. 글자 크기 조절 (14.5 ~ 19.5px)
+      var fontSteps = [14.5, 16, 17.5, 19];
+      function getFontSize() {
+        var val = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--study-font-size'));
+        return isNaN(val) ? 16 : val;
+      }
+      function applyFontSize(size) {
+        document.documentElement.style.setProperty('--study-font-size', size + 'px');
+        try { localStorage.setItem('isa_font_size', String(size)); } catch (e) {}
+      }
+      var decBtn = document.getElementById('btn-font-dec');
+      var incBtn = document.getElementById('btn-font-inc');
+      if (decBtn) {
+        decBtn.addEventListener('click', function() {
+          var cur = getFontSize();
+          var prev = fontSteps[0];
+          for (var i = 0; i < fontSteps.length; i++) {
+            if (fontSteps[i] < cur - 0.1) prev = fontSteps[i];
           }
-        }
-        window.scrollTo(0, 0);
+          applyFontSize(prev);
+        });
       }
-    });
+      if (incBtn) {
+        incBtn.addEventListener('click', function() {
+          var cur = getFontSize();
+          var next = fontSteps[fontSteps.length - 1];
+          for (var i = fontSteps.length - 1; i >= 0; i--) {
+            if (fontSteps[i] > cur + 0.1) next = fontSteps[i];
+          }
+          applyFontSize(next);
+        });
+      }
+
+      // 4. 문서별 학습 완료 체크 토글
+      var completeBtn = document.getElementById('btn-complete');
+      if (completeBtn) {
+        completeBtn.addEventListener('click', function() {
+          var map = getCompletedMap();
+          var key = getCurrentDocKey();
+          map[key] = !map[key];
+          if (!map[key]) delete map[key];
+          saveCompletedMap(map);
+          updateProgressUI();
+        });
+      }
+
+      // 5. 실시간 스크롤 읽기 진행률 & 맨 위로 버튼
+      var progressBar = document.getElementById('reading-progress-bar');
+      var backToTop = document.getElementById('back-to-top');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (progressBar && docHeight > 0) {
+          var pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+          progressBar.style.width = pct + '%';
+        }
+        if (backToTop) {
+          if (scrollTop > 320) backToTop.classList.add('visible');
+          else backToTop.classList.remove('visible');
+        }
+      }, { passive: true });
+
+      if (backToTop) {
+        backToTop.addEventListener('click', function() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // 6. 커버페이지 버튼 라우팅 완벽 보장
+      document.addEventListener('click', function(e) {
+        var link = e.target.closest('section.cover a');
+        if (!link) return;
+        var href = link.getAttribute('href') || '';
+        if (href.indexOf('http://') === 0 || href.indexOf('https://') === 0) return;
+
+        if (href === '#start' || href.indexOf('start') > -1 || href === '#소개') {
+          e.preventDefault();
+          var cover = document.querySelector('section.cover');
+          if (cover) {
+            window.scrollTo({ top: cover.offsetHeight, behavior: 'smooth' });
+            try { history.pushState(null, null, '#/README?id=start'); } catch (err) {}
+          }
+          return;
+        }
+
+        var targetRoute = href.replace(/^#\/?/, '').replace(/^\//, '').replace(/\.md$/, '');
+        if (targetRoute) {
+          e.preventDefault();
+          var cover = document.querySelector('section.cover');
+          if (cover) cover.classList.remove('show');
+          var newHash = '#/' + decodeURI(targetRoute);
+          if (window.location.hash !== newHash) {
+            window.location.hash = newHash;
+          } else {
+            try { window.dispatchEvent(new HashChangeEvent('hashchange')); }
+            catch (err) { window.location.reload(); }
+          }
+          window.scrollTo(0, 0);
+        }
+      });
+
+      window.addEventListener('hashchange', updateProgressUI);
+    })();
   </script>
 </body>
 </html>

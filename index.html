@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>2027 정보시스템감리사 합격 마스터</title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-  <meta name="description" content="2027년 제28회 정보시스템감리사(120문항/120분) 자격 취득을 위한 모바일·아이패드 맞춤형 종합 수험 포털">
+  <meta name="description" content="2027년 제28회 정보시스템감리사(120문항/120분) 자격 취득을 위한 모바일·아이패드 맞춤형 인터랙티브 수험 포털">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 
   <!-- 모바일 PWA 및 웹앱 최적화 -->
@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="2027 감리사">
   <meta name="theme-color" content="#1e3a8a">
 
-  <!-- 초기 다크모드 깜빡임(FOUC) 방지 스크립트 -->
+  <!-- 초기 다크모드·폰트 깜빡임(FOUC) 방지 -->
   <script>
     (function() {
       try {
@@ -58,7 +58,7 @@
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
       --sidebar-width: 300px;
-      --toolbar-bg: rgba(255, 255, 255, 0.92);
+      --toolbar-bg: rgba(255, 255, 255, 0.94);
     }
 
     html[data-theme="dark"] {
@@ -77,7 +77,7 @@
       --border-strong: #334155;
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-      --toolbar-bg: rgba(15, 23, 42, 0.92);
+      --toolbar-bg: rgba(15, 23, 42, 0.94);
     }
 
     body {
@@ -107,13 +107,13 @@
     /* 우측 상단 플로팅 학습 툴바 */
     #study-toolbar {
       position: fixed;
-      top: 12px;
-      right: 16px;
+      top: 10px;
+      right: 14px;
       z-index: 999;
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 4px;
+      padding: 5px 9px;
       background: var(--toolbar-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -129,7 +129,7 @@
       justify-content: center;
       gap: 4px;
       height: 32px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 999px;
       border: 1px solid transparent;
       background: transparent;
@@ -147,30 +147,315 @@
       background: var(--bg-code);
       border-color: var(--border-strong);
     }
-
-    .toolbar-btn:active {
-      transform: scale(0.96);
-    }
+    .toolbar-btn:active { transform: scale(0.96); }
 
     .toolbar-badge.dday {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #ffffff !important;
       padding: 0 11px;
       font-weight: 700;
-      letter-spacing: -0.01em;
     }
-
     .toolbar-btn.done-active {
       background: #16a34a;
       color: #ffffff !important;
       border-color: #15803d;
     }
-
+    .toolbar-btn.cloze-active {
+      background: #7c3aed;
+      color: #ffffff !important;
+      border-color: #6d28d9;
+    }
     .toolbar-divider {
       width: 1px;
       height: 18px;
       background: var(--border-strong);
       margin: 0 2px;
+    }
+
+    /* 📑 퀵 목차(On-Page TOC) 슬라이드 드로어 */
+    #toc-drawer {
+      position: fixed;
+      top: 56px;
+      right: 14px;
+      width: min(320px, calc(100vw - 28px));
+      max-height: 70vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      padding: 14px 16px;
+      z-index: 998;
+      display: none;
+    }
+    #toc-drawer.open { display: block; }
+    .toc-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .toc-close-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .toc-list li {
+      margin: 3px 0;
+    }
+    .toc-list a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      color: var(--text-body);
+      text-decoration: none;
+      line-height: 1.4;
+    }
+    .toc-list a:hover {
+      background: var(--bg-code);
+      color: var(--theme-color);
+    }
+    .toc-list li.toc-h3 a {
+      padding-left: 20px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* 👁️ 암기(빈칸) 모드 스타일 */
+    .markdown-section.cloze-mode li strong,
+    .markdown-section.cloze-mode td strong,
+    .markdown-section.cloze-mode p strong {
+      background: rgba(124, 58, 237, 0.14);
+      border: 1px dashed rgba(124, 58, 237, 0.55);
+      border-radius: 5px;
+      padding: 0 5px;
+      cursor: pointer;
+      color: transparent !important;
+      text-shadow: 0 0 9px rgba(124, 58, 237, 0.65);
+      user-select: none;
+      transition: all 0.18s ease;
+    }
+    html[data-theme="dark"] .markdown-section.cloze-mode li strong,
+    html[data-theme="dark"] .markdown-section.cloze-mode td strong,
+    html[data-theme="dark"] .markdown-section.cloze-mode p strong {
+      background: rgba(167, 139, 250, 0.18);
+      text-shadow: 0 0 10px rgba(196, 181, 253, 0.85);
+    }
+    .markdown-section.cloze-mode strong.cloze-revealed,
+    .markdown-section.cloze-mode summary strong,
+    .markdown-section.cloze-mode h1 strong,
+    .markdown-section.cloze-mode h2 strong,
+    .markdown-section.cloze-mode h3 strong {
+      color: var(--text-primary) !important;
+      text-shadow: none !important;
+      background: rgba(22, 163, 74, 0.14);
+      border-color: rgba(22, 163, 74, 0.5);
+    }
+
+    /* 📊 대시보드 실시간 진도 위젯 & 과목 카드 그리드 (README.md) */
+    #dashboard-progress-widget:not(:empty) {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 1rem 0 1.5rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .dash-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dash-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-primary);
+    }
+    .dash-dday-chip {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .dash-bar-track {
+      width: 100%;
+      height: 11px;
+      background: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 12px 0;
+    }
+    .dash-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .dash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .dash-resume-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--theme-color);
+      color: #ffffff !important;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none !important;
+    }
+    .dash-resume-btn:hover { opacity: 0.92; }
+
+    .subject-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 1.2rem 0 1.8rem 0;
+    }
+    .subject-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: 13px;
+      text-decoration: none !important;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .subject-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--theme-color);
+      box-shadow: var(--shadow-sm);
+    }
+    .subject-card.sc-special {
+      border-color: rgba(234, 88, 12, 0.45);
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.06), rgba(37, 99, 235, 0.05));
+    }
+    .sc-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--theme-color);
+    }
+    .sc-badge.sc-accent {
+      background: rgba(124, 58, 237, 0.14);
+      color: #8b5cf6;
+    }
+    .sc-badge.sc-hot {
+      background: rgba(234, 88, 12, 0.14);
+      color: #ea580c;
+    }
+    .sc-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .sc-desc {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* 퀴즈·O/X 전체 펼치기/접기 컨트롤 바 */
+    .quiz-bulk-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      margin: 1rem 0 1.4rem 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+    .quiz-bulk-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .quiz-bulk-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quiz-bulk-btn:hover {
+      border-color: var(--theme-color);
+      color: var(--theme-color);
+    }
+
+    /* 이전/다음 문서 자동 페이지네이션 푸터 */
+    .doc-pagination {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1.5px solid var(--border-color);
+    }
+    .doc-page-link {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      text-decoration: none !important;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .doc-page-link:hover {
+      border-color: var(--theme-color);
+      transform: translateY(-1px);
+    }
+    .doc-page-link.next { text-align: right; }
+    .doc-page-dir {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .doc-page-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--theme-color);
     }
 
     /* 커버페이지 리디자인 (2027 모던 히어로) */
@@ -179,7 +464,7 @@
       color: #ffffff !important;
     }
     section.cover .cover-main {
-      max-width: 780px;
+      max-width: 800px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -203,14 +488,14 @@
       color: #e2e8f0 !important;
       border-left: none !important;
       background: transparent !important;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
     }
     section.cover ul {
       text-align: left;
-      max-width: 600px;
+      max-width: 640px;
       margin: 1.2rem auto 2rem auto !important;
-      background: rgba(15, 23, 42, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 14px;
       padding: 18px 24px !important;
       list-style: none;
@@ -218,7 +503,7 @@
     section.cover ul li {
       color: #f1f5f9 !important;
       margin: 8px 0;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
     section.cover .cover-main > p:last-child {
       display: flex;
@@ -228,13 +513,13 @@
     }
     section.cover .cover-main > p:last-child a {
       margin: 0 !important;
-      padding: 0.72em 1.5em !important;
+      padding: 0.72em 1.45em !important;
       border-radius: 999px !important;
       border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
       color: #ffffff !important;
       background: rgba(255, 255, 255, 0.1) !important;
       font-weight: 700 !important;
-      font-size: 0.95rem !important;
+      font-size: 0.94rem !important;
       transition: all 0.2s ease !important;
     }
     section.cover .cover-main > p:last-child a:first-child {
@@ -258,7 +543,7 @@
       font-size: 0.92rem;
     }
 
-    /* 사이드바 스타일링 (라이트 & 다크) */
+    /* 사이드바 스타일링 */
     .sidebar {
       background-color: var(--bg-surface);
       border-right: 1px solid var(--border-color);
@@ -317,9 +602,7 @@
       padding: 10px 12px !important;
       box-shadow: var(--shadow-sm);
     }
-    .sidebar-toggle span {
-      background-color: var(--theme-color) !important;
-    }
+    .sidebar-toggle span { background-color: var(--theme-color) !important; }
 
     /* 본문 콘텐츠 스타일링 */
     .content {
@@ -353,13 +636,8 @@
       font-weight: 700;
       margin-top: 1.6rem;
     }
-    .markdown-section a {
-      color: var(--theme-color);
-      font-weight: 600;
-    }
-    .markdown-section hr {
-      border-bottom: 1px solid var(--border-color);
-    }
+    .markdown-section a { color: var(--theme-color); font-weight: 600; }
+    .markdown-section hr { border-bottom: 1px solid var(--border-color); }
 
     /* 코드 블록 & 인라인 코드 */
     .markdown-section code {
@@ -375,9 +653,7 @@
       border: 1px solid var(--border-color);
       border-radius: 10px;
     }
-    .markdown-section pre > code {
-      border: none;
-    }
+    .markdown-section pre > code { border: none; }
 
     /* 테이블 모바일 스크롤 최적화 */
     .markdown-section table {
@@ -392,9 +668,7 @@
       background-color: var(--bg-body) !important;
       border-top: 1px solid var(--border-color);
     }
-    .markdown-section table tr:nth-child(2n) {
-      background-color: var(--bg-table-stripe) !important;
-    }
+    .markdown-section table tr:nth-child(2n) { background-color: var(--bg-table-stripe) !important; }
     .markdown-section table th {
       background-color: var(--bg-table-head) !important;
       color: var(--text-primary) !important;
@@ -443,9 +717,9 @@
     .markdown-section blockquote.alert-note { border-left-color: #2563eb; background: rgba(37, 99, 235, 0.08); }
     .markdown-section blockquote.alert-note .alert-callout-title { color: #3b82f6; }
 
-    /* 인터랙티브 셀프 퀴즈 (<details>/<summary>) 카드 */
+    /* 인터랙티브 셀프 퀴즈 & O/X 카드 (<details>/<summary>) */
     .markdown-section details {
-      margin: 1rem 0 1.6rem 0;
+      margin: 0.8rem 0 1.4rem 0;
       border: 1.5px solid var(--border-strong);
       border-radius: 12px;
       background: var(--bg-surface);
@@ -457,7 +731,7 @@
       box-shadow: var(--shadow-sm);
     }
     .markdown-section details summary {
-      padding: 13px 18px;
+      padding: 12px 16px;
       min-height: 44px;
       cursor: pointer;
       font-weight: 700;
@@ -471,26 +745,18 @@
     }
     .markdown-section details summary::-webkit-details-marker { display: none; }
     .markdown-section details summary::after {
-      content: "펼치기 ▾";
-      font-size: 0.82em;
+      content: "정답 펼치기 ▾";
+      font-size: 0.8em;
       padding: 3px 10px;
       border-radius: 999px;
       background: rgba(37, 99, 235, 0.12);
       color: var(--theme-color);
     }
-    .markdown-section details[open] summary::after {
-      content: "접기 ▴";
-    }
-    .markdown-section details[open] summary {
-      border-bottom: 1px solid var(--border-color);
-    }
-    .markdown-section details > :not(summary) {
-      margin-left: 18px;
-      margin-right: 18px;
-    }
-    .markdown-section details > *:last-child {
-      margin-bottom: 16px;
-    }
+    .markdown-section details[open] summary::after { content: "접기 ▴"; }
+    .markdown-section details[open] summary { border-bottom: 1px solid var(--border-color); }
+    .markdown-section details > :not(summary) { margin-left: 16px; margin-right: 16px; }
+    .markdown-section details > *:last-child { margin-bottom: 14px; }
+    .markdown-section details > p:first-of-type { margin-top: 12px; }
 
     /* Mermaid 다이어그램: 다크모드에서도 파스텔 노드 가독성 100% 유지 */
     .mermaid {
@@ -503,12 +769,7 @@
       text-align: center;
     }
 
-    /* 수식 블록 스크롤 */
-    .katex-display {
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 8px 0;
-    }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 8px 0; }
 
     /* 맨 위로 플로팅 버튼 */
     #back-to-top {
@@ -532,42 +793,42 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
       z-index: 998;
     }
-    #back-to-top.visible {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
+    #back-to-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
 
     /* 모바일 반응형 최적화 */
     @media screen and (max-width: 768px) {
       #study-toolbar {
         top: 8px;
         right: 8px;
-        padding: 4px 7px;
-        gap: 3px;
+        padding: 4px 6px;
+        gap: 2px;
       }
       .toolbar-btn, .toolbar-badge {
         height: 30px;
-        padding: 0 7px;
-        font-size: 11.5px;
+        padding: 0 6px;
+        font-size: 11px;
       }
-      .toolbar-label-desktop {
-        display: none;
+      .toolbar-label-desktop { display: none; }
+      .content { padding-top: 50px; }
+      .markdown-section { padding: 16px 14px 70px 14px; }
+      .markdown-section h1 { font-size: 1.48em; }
+      .markdown-section h2 { font-size: 1.25em; }
+      .markdown-section h3 { font-size: 1.08em; }
+      .doc-pagination { grid-template-columns: 1fr; }
+    }
+
+    /* 인쇄 / PDF 내보내기 최적화 */
+    @media print {
+      #study-toolbar, #reading-progress-bar, #back-to-top, #toc-drawer, .sidebar, .sidebar-toggle, .quiz-bulk-bar, .doc-pagination {
+        display: none !important;
       }
-      .content {
-        padding-top: 52px;
-      }
-      .markdown-section {
-        padding: 16px 15px 70px 15px;
-      }
-      .markdown-section h1 { font-size: 1.5em; }
-      .markdown-section h2 { font-size: 1.26em; }
-      .markdown-section h3 { font-size: 1.1em; }
+      .content { position: static !important; padding-top: 0 !important; left: 0 !important; }
+      .markdown-section { max-width: 100% !important; padding: 0 !important; color: #000000 !important; }
+      details { border: 1px solid #cbd5e1 !important; }
     }
   </style>
 </head>
 <body>
-  <!-- 실시간 스크롤 읽기 진행률 바 -->
   <div id="reading-progress-bar" aria-hidden="true"></div>
 
   <!-- 우측 상단 플로팅 학습 툴바 -->
@@ -575,8 +836,10 @@
     <a id="dday-badge" class="toolbar-badge dday" href="#/00_수험전략_및_자격/02_7개월_월별_주차별_학습플랜" title="2027년 제28회 예상 필기시험일(2027.04.24) 기준 카운트다운">D-Day</a>
     <span class="toolbar-divider"></span>
     <button id="btn-complete" class="toolbar-btn" type="button" title="현재 문서 학습 완료 체크">
-      <span id="complete-icon">☐</span> <span id="progress-counter">0/20</span>
+      <span id="complete-icon">☐</span> <span id="progress-counter">0/21</span>
     </button>
+    <button id="btn-cloze" class="toolbar-btn" type="button" title="암기 모드: 굵은 핵심 키워드 가리기/터치해 확인">👁️<span class="toolbar-label-desktop"> 암기</span></button>
+    <button id="btn-toc" class="toolbar-btn" type="button" title="현재 문서 퀵 목차 열기">📑<span class="toolbar-label-desktop"> 목차</span></button>
     <span class="toolbar-divider"></span>
     <button id="btn-font-dec" class="toolbar-btn" type="button" aria-label="글자 작게" title="글자 작게">A-</button>
     <button id="btn-font-inc" class="toolbar-btn" type="button" aria-label="글자 크게" title="글자 크게">A+</button>
@@ -584,20 +847,27 @@
     <a class="toolbar-btn toolbar-label-desktop" href="https://github.com/keimania/isa-study" target="_blank" rel="noopener noreferrer" title="GitHub 저장소 열기" aria-label="GitHub 저장소">GH</a>
   </div>
 
-  <!-- 맨 위로 버튼 -->
+  <!-- 📑 퀵 목차 드로어 -->
+  <aside id="toc-drawer" aria-label="현재 페이지 목차">
+    <div class="toc-drawer-header">
+      <span>📑 현재 문서 빠른 이동</span>
+      <button type="button" class="toc-close-btn" id="btn-toc-close" aria-label="목차 닫기">✕</button>
+    </div>
+    <ul class="toc-list" id="toc-list"></ul>
+  </aside>
+
   <button id="back-to-top" type="button" aria-label="맨 위로 이동" title="맨 위로 이동">↑</button>
 
   <div id="app">2027 정보시스템감리사 학습 포털을 불러오는 중입니다...</div>
 
   <script>
-    // 2027 제28회 필기시험 예상일 (2027년 4월 24일 토요일)
-    var EXAM_DATE_STR = '2027-04-24';
-    var TOTAL_DOCS = 20;
+    var TOTAL_DOCS = 21;
+    var clozeEnabled = false;
 
     function getDDayText() {
       var now = new Date();
       var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      var exam = new Date(2027, 3, 24); // 2027-04-24
+      var exam = new Date(2027, 3, 24); // 2027-04-24 (예상 제28회 필기일)
       var diff = Math.ceil((exam - today) / (1000 * 60 * 60 * 24));
       if (diff > 0) return '2027 필기 D-' + diff;
       if (diff === 0) return '2027 필기 D-DAY!';
@@ -605,23 +875,57 @@
     }
 
     function getCompletedMap() {
-      try {
-        return JSON.parse(localStorage.getItem('isa_completed_docs') || '{}');
-      } catch (e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem('isa_completed_docs') || '{}'); }
+      catch (e) { return {}; }
     }
 
     function saveCompletedMap(map) {
-      try {
-        localStorage.setItem('isa_completed_docs', JSON.stringify(map));
-      } catch (e) {}
+      try { localStorage.setItem('isa_completed_docs', JSON.stringify(map)); } catch (e) {}
     }
 
     function getCurrentDocKey() {
       var hash = window.location.hash || '#/';
       var cleaned = decodeURI(hash.split('?')[0]).replace(/^#\/?/, '').replace(/\.md$/, '');
       return cleaned || 'README';
+    }
+
+    function saveLastVisited() {
+      var key = getCurrentDocKey();
+      if (key && key !== 'README') {
+        var h1 = document.querySelector('.markdown-section h1');
+        var title = h1 ? h1.textContent.trim().slice(0, 40) : key;
+        try {
+          localStorage.setItem('isa_last_doc', JSON.stringify({ key: key, title: title }));
+        } catch (e) {}
+      }
+    }
+
+    function renderDashboardWidget() {
+      var host = document.getElementById('dashboard-progress-widget');
+      if (!host) return;
+      var map = getCompletedMap();
+      var count = Object.keys(map).filter(function(k) { return map[k]; }).length;
+      var pct = Math.min(100, Math.round((count / TOTAL_DOCS) * 100));
+      var lastHtml = '';
+      try {
+        var last = JSON.parse(localStorage.getItem('isa_last_doc') || 'null');
+        if (last && last.key) {
+          lastHtml = '<a class="dash-resume-btn" href="#/' + encodeURI(last.key) + '">▶ 이어서 학습: ' + last.title.replace(/</g, '&lt;') + '</a>';
+        }
+      } catch (e) {}
+      if (!lastHtml) {
+        lastHtml = '<a class="dash-resume-btn" href="#/03_최신_법령_및_가이드라인/04_2027_신설개정_핵심총정리">🔥 2027 신설·개정 특집부터 시작하기</a>';
+      }
+      host.innerHTML =
+        '<div class="dash-top-row">' +
+          '<div class="dash-title">📊 나의 2027 합격 진도율 — ' + count + ' / ' + TOTAL_DOCS + ' 문서 완료 (' + pct + '%)</div>' +
+          '<span class="dash-dday-chip">📅 ' + getDDayText() + '</span>' +
+        '</div>' +
+        '<div class="dash-bar-track"><div class="dash-bar-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="dash-actions">' +
+          '<span>각 문서를 학습한 뒤 우측 상단 <strong>☐ 버튼</strong>을 눌러 완료 체크하세요.</span>' +
+          lastHtml +
+        '</div>';
     }
 
     function updateProgressUI() {
@@ -641,7 +945,6 @@
           icon.textContent = '☐';
         }
       }
-      // 사이드바 각 항목에 완료 체크마크 동기화
       var links = document.querySelectorAll('.sidebar-nav a');
       links.forEach(function(a) {
         var href = a.getAttribute('href') || '';
@@ -659,6 +962,7 @@
           existing.remove();
         }
       });
+      renderDashboardWidget();
     }
 
     function upgradeAlertBlockquotes() {
@@ -682,14 +986,148 @@
         if (!cfg) return;
         bq.classList.add('alert-callout', cfg.cls);
         firstP.innerHTML = html.replace(match[0], '');
-        if (!firstP.innerHTML.trim()) {
-          firstP.remove();
-        }
+        if (!firstP.innerHTML.trim()) firstP.remove();
         var titleEl = document.createElement('div');
         titleEl.className = 'alert-callout-title';
         titleEl.textContent = cfg.label;
         bq.insertBefore(titleEl, bq.firstChild);
       });
+    }
+
+    function buildTocDrawer() {
+      var list = document.getElementById('toc-list');
+      if (!list) return;
+      list.innerHTML = '';
+      var headings = document.querySelectorAll('.markdown-section h2, .markdown-section h3');
+      if (!headings.length) {
+        list.innerHTML = '<li style="color:var(--text-muted);font-size:0.85rem;padding:6px;">하위 목차가 없습니다.</li>';
+        return;
+      }
+      headings.forEach(function(h) {
+        var li = document.createElement('li');
+        li.className = h.tagName.toLowerCase() === 'h3' ? 'toc-h3' : 'toc-h2';
+        var a = document.createElement('a');
+        a.href = '#';
+        a.textContent = h.textContent.trim();
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          var drawer = document.getElementById('toc-drawer');
+          if (drawer) drawer.classList.remove('open');
+        });
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+    }
+
+    function injectQuizBulkControls() {
+      var section = document.querySelector('.markdown-section');
+      if (!section) return;
+      var detailsList = section.querySelectorAll('details');
+      if (detailsList.length < 3 || section.querySelector('.quiz-bulk-bar')) return;
+
+      var bar = document.createElement('div');
+      bar.className = 'quiz-bulk-bar';
+      var statusEl = document.createElement('span');
+      function updateOpenCount() {
+        var opened = section.querySelectorAll('details[open]').length;
+        statusEl.textContent = '📝 셀프 테스트 카드: 총 ' + detailsList.length + '문항 (확인함 ' + opened + '개)';
+      }
+      updateOpenCount();
+      detailsList.forEach(function(d) {
+        d.addEventListener('toggle', updateOpenCount);
+      });
+
+      var actions = document.createElement('div');
+      actions.className = 'quiz-bulk-actions';
+
+      var btnOpen = document.createElement('button');
+      btnOpen.type = 'button';
+      btnOpen.className = 'quiz-bulk-btn';
+      btnOpen.textContent = '🔓 정답 모두 펼치기';
+      btnOpen.addEventListener('click', function() {
+        detailsList.forEach(function(d) { d.open = true; });
+        updateOpenCount();
+      });
+
+      var btnClose = document.createElement('button');
+      btnClose.type = 'button';
+      btnClose.className = 'quiz-bulk-btn';
+      btnClose.textContent = '🔒 정답 모두 접기';
+      btnClose.addEventListener('click', function() {
+        detailsList.forEach(function(d) { d.open = false; });
+        updateOpenCount();
+      });
+
+      actions.appendChild(btnOpen);
+      actions.appendChild(btnClose);
+      bar.appendChild(statusEl);
+      bar.appendChild(actions);
+
+      var firstHr = section.querySelector('hr');
+      if (firstHr && firstHr.parentNode) {
+        firstHr.parentNode.insertBefore(bar, firstHr);
+      } else {
+        section.insertBefore(bar, detailsList[0]);
+      }
+    }
+
+    function injectPaginationFooter() {
+      var section = document.querySelector('.markdown-section');
+      if (!section) return;
+      var old = section.querySelector('.doc-pagination');
+      if (old) old.remove();
+
+      var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('.sidebar-nav a'));
+      if (!sidebarLinks.length) return;
+      var curKey = getCurrentDocKey();
+      var idx = -1;
+      for (var i = 0; i < sidebarLinks.length; i++) {
+        var href = sidebarLinks[i].getAttribute('href') || '';
+        var k = decodeURI(href.split('?')[0]).replace(/^#\/?/, '').replace(/\.md$/, '') || 'README';
+        if (k === curKey) { idx = i; break; }
+      }
+      if (idx === -1) return;
+
+      var nav = document.createElement('nav');
+      nav.className = 'doc-pagination';
+      nav.setAttribute('aria-label', '이전/다음 학습 문서');
+
+      if (idx > 0) {
+        var prevA = sidebarLinks[idx - 1];
+        var prevTitle = prevA.childNodes[0] ? prevA.childNodes[0].textContent.trim() : prevA.textContent.trim();
+        var pLink = document.createElement('a');
+        pLink.className = 'doc-page-link prev';
+        pLink.href = prevA.getAttribute('href');
+        pLink.innerHTML = '<span class="doc-page-dir">← 이전 문서</span><span class="doc-page-title">' + prevTitle.replace(/</g, '&lt;') + '</span>';
+        nav.appendChild(pLink);
+      } else {
+        nav.appendChild(document.createElement('div'));
+      }
+
+      if (idx < sidebarLinks.length - 1) {
+        var nextA = sidebarLinks[idx + 1];
+        var nextTitle = nextA.childNodes[0] ? nextA.childNodes[0].textContent.trim() : nextA.textContent.trim();
+        var nLink = document.createElement('a');
+        nLink.className = 'doc-page-link next';
+        nLink.href = nextA.getAttribute('href');
+        nLink.innerHTML = '<span class="doc-page-dir">다음 문서 →</span><span class="doc-page-title">' + nextTitle.replace(/</g, '&lt;') + '</span>';
+        nav.appendChild(nLink);
+      }
+      section.appendChild(nav);
+    }
+
+    function syncClozeState() {
+      var section = document.querySelector('.markdown-section');
+      var btn = document.getElementById('btn-cloze');
+      if (section) {
+        if (clozeEnabled) section.classList.add('cloze-mode');
+        else section.classList.remove('cloze-mode');
+      }
+      if (btn) {
+        if (clozeEnabled) btn.classList.add('cloze-active');
+        else btn.classList.remove('cloze-active');
+      }
     }
 
     function injectCoverDDay() {
@@ -714,7 +1152,7 @@
       search: {
         maxAge: 86400000,
         paths: 'auto',
-        placeholder: '키워드 검색 (예: N2SF, AI 기본법, 605784, ARIES)',
+        placeholder: '키워드 검색 (/ 키): N2SF, AI 기본법, 605784, ATAM',
         noData: '검색 결과가 없습니다.',
         depth: 4
       },
@@ -728,7 +1166,6 @@
       plugins: [
         function(hook, vm) {
           hook.doneEach(function() {
-            // 1. KaTeX 수식 렌더링 (접혀 있는 <details> 내부 포함)
             if (typeof renderMathInElement === 'function') {
               renderMathInElement(document.querySelector('.markdown-section') || document.body, {
                 delimiters: [
@@ -739,11 +1176,14 @@
                 throwOnError: false
               });
             }
-            // 2. GitHub Alert Callout 변환
             upgradeAlertBlockquotes();
-            // 3. 커버 D-Day 및 완료 진도 UI 업데이트
             injectCoverDDay();
+            saveLastVisited();
             updateProgressUI();
+            buildTocDrawer();
+            injectQuizBulkControls();
+            injectPaginationFooter();
+            syncClozeState();
           });
         }
       ]
@@ -768,10 +1208,10 @@
     mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
   </script>
 
-  <!-- 학습 툴바, 스크롤 진행률, 다크모드, 폰트 조절 및 커버 라우팅 컨트롤러 -->
+  <!-- 인터랙티브 학습 툴바, 암기(빈칸) 모드, 퀵 목차, 스크롤 및 커버 라우팅 컨트롤러 -->
   <script>
     (function() {
-      // 1. D-Day 배지 초기화 및 커버 숨김 처리
+      // 1. D-Day 배지
       var ddayEl = document.getElementById('dday-badge');
       if (ddayEl) {
         ddayEl.textContent = getDDayText();
@@ -799,7 +1239,7 @@
         });
       }
 
-      // 3. 글자 크기 조절 (14.5 ~ 19.5px)
+      // 3. 글자 크기 조절
       var fontSteps = [14.5, 16, 17.5, 19];
       function getFontSize() {
         var val = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--study-font-size'));
@@ -813,26 +1253,20 @@
       var incBtn = document.getElementById('btn-font-inc');
       if (decBtn) {
         decBtn.addEventListener('click', function() {
-          var cur = getFontSize();
-          var prev = fontSteps[0];
-          for (var i = 0; i < fontSteps.length; i++) {
-            if (fontSteps[i] < cur - 0.1) prev = fontSteps[i];
-          }
+          var cur = getFontSize(), prev = fontSteps[0];
+          for (var i = 0; i < fontSteps.length; i++) if (fontSteps[i] < cur - 0.1) prev = fontSteps[i];
           applyFontSize(prev);
         });
       }
       if (incBtn) {
         incBtn.addEventListener('click', function() {
-          var cur = getFontSize();
-          var next = fontSteps[fontSteps.length - 1];
-          for (var i = fontSteps.length - 1; i >= 0; i--) {
-            if (fontSteps[i] > cur + 0.1) next = fontSteps[i];
-          }
+          var cur = getFontSize(), next = fontSteps[fontSteps.length - 1];
+          for (var i = fontSteps.length - 1; i >= 0; i--) if (fontSteps[i] > cur + 0.1) next = fontSteps[i];
           applyFontSize(next);
         });
       }
 
-      // 4. 문서별 학습 완료 체크 토글
+      // 4. 문서 학습 완료 체크 토글
       var completeBtn = document.getElementById('btn-complete');
       if (completeBtn) {
         completeBtn.addEventListener('click', function() {
@@ -845,29 +1279,81 @@
         });
       }
 
-      // 5. 실시간 스크롤 읽기 진행률 & 맨 위로 버튼
+      // 5. 👁️ 암기(빈칸) 모드 토글 & 개별 키워드 터치 공개
+      var clozeBtn = document.getElementById('btn-cloze');
+      if (clozeBtn) {
+        clozeBtn.addEventListener('click', function() {
+          clozeEnabled = !clozeEnabled;
+          syncClozeState();
+          if (!clozeEnabled) {
+            document.querySelectorAll('.cloze-revealed').forEach(function(el) {
+              el.classList.remove('cloze-revealed');
+            });
+          }
+        });
+      }
+      document.addEventListener('click', function(e) {
+        if (!clozeEnabled) return;
+        var strong = e.target.closest('.markdown-section.cloze-mode li strong, .markdown-section.cloze-mode td strong, .markdown-section.cloze-mode p strong');
+        if (strong && !strong.closest('summary') && !strong.closest('a')) {
+          strong.classList.toggle('cloze-revealed');
+        }
+      });
+
+      // 6. 📑 퀵 목차 드로어 토글
+      var tocBtn = document.getElementById('btn-toc');
+      var tocClose = document.getElementById('btn-toc-close');
+      var tocDrawer = document.getElementById('toc-drawer');
+      if (tocBtn && tocDrawer) {
+        tocBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          tocDrawer.classList.toggle('open');
+        });
+      }
+      if (tocClose && tocDrawer) {
+        tocClose.addEventListener('click', function() {
+          tocDrawer.classList.remove('open');
+        });
+      }
+      document.addEventListener('click', function(e) {
+        if (tocDrawer && tocDrawer.classList.contains('open') && !e.target.closest('#toc-drawer') && !e.target.closest('#btn-toc')) {
+          tocDrawer.classList.remove('open');
+        }
+      });
+
+      // 7. 키보드 단축키 ('/' 검색창 포커스, 'Escape' 목차 닫기)
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && tocDrawer) tocDrawer.classList.remove('open');
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          var searchInput = document.querySelector('.sidebar .search input');
+          if (searchInput) {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        }
+      });
+
+      // 8. 스크롤 읽기 진행률 & 맨 위로 버튼
       var progressBar = document.getElementById('reading-progress-bar');
       var backToTop = document.getElementById('back-to-top');
       window.addEventListener('scroll', function() {
         var scrollTop = window.scrollY || document.documentElement.scrollTop;
         var docHeight = document.documentElement.scrollHeight - window.innerHeight;
         if (progressBar && docHeight > 0) {
-          var pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
-          progressBar.style.width = pct + '%';
+          progressBar.style.width = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) + '%';
         }
         if (backToTop) {
           if (scrollTop > 320) backToTop.classList.add('visible');
           else backToTop.classList.remove('visible');
         }
       }, { passive: true });
-
       if (backToTop) {
         backToTop.addEventListener('click', function() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       }
 
-      // 6. 커버페이지 버튼 라우팅 완벽 보장
+      // 9. 커버페이지 버튼 라우팅 보장
       document.addEventListener('click', function(e) {
         var link = e.target.closest('section.cover a');
         if (!link) return;
